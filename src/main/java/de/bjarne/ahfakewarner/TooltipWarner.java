@@ -9,6 +9,8 @@ import de.bjarne.ahfakewarner.extract.SignatureExtractor;
 import de.bjarne.ahfakewarner.extract.SignatureExtractor.Signature;
 import de.bjarne.ahfakewarner.reminder.AuctionTooltipParser;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,11 +24,15 @@ public final class TooltipWarner {
   private static final String WARNING_SYMBOL = "!";
   private static final String RED = "§c";
   private static final String ORANGE = "§6";
+  private static final String GREEN = "§a";
+  // Die Schrift von 1.8.9 kann ✔ nicht sicher darstellen
+  private static final String CHECK_SYMBOL = "+";
 
   private final SignatureDetector detector;
   private final SignatureExtractor extractor;
   private final boolean icedOutCheck;
   private final boolean spawnEggCheck;
+  private final boolean verifiedNote;
 
   public TooltipWarner(List<String> whitelist, int threshold, String signaturePattern,
       boolean icedOutCheck) {
@@ -35,10 +41,53 @@ public final class TooltipWarner {
 
   public TooltipWarner(List<String> whitelist, int threshold, String signaturePattern,
       boolean icedOutCheck, boolean spawnEggCheck) {
+    this(whitelist, threshold, signaturePattern, icedOutCheck, spawnEggCheck, false);
+  }
+
+  /** @param verifiedNote grüne Zeile bei Items, die als echt gelten */
+  public TooltipWarner(List<String> whitelist, int threshold, String signaturePattern,
+      boolean icedOutCheck, boolean spawnEggCheck, boolean verifiedNote) {
     this.detector = new SignatureDetector(whitelist, threshold);
     this.extractor = new SignatureExtractor(signaturePattern);
     this.icedOutCheck = icedOutCheck;
     this.spawnEggCheck = spawnEggCheck;
+    this.verifiedNote = verifiedNote;
+  }
+
+  /**
+   * Grüne Zeile, warum das Item als echt gilt. Nur aufrufen, wenn keine Warnung angezeigt wird.
+   *
+   * @param lines  Tooltip-Zeilen mit Farbcodes, Zeile 0 ist der Itemname
+   * @param eggMob Mob im Spawn-Ei oder {@code null}
+   * @return Leerzeile und grüne Zeile, oder leer, wenn es keinen Grund gibt (bzw. ausgeschaltet)
+   */
+  public List<String> verifiedLines(List<String> lines, String eggMob) {
+    if (!this.verifiedNote) {
+      return Collections.emptyList();
+    }
+    List<String> plain = new ArrayList<String>(lines.size());
+    for (String line : lines) {
+      plain.add(SignatureExtractor.stripFormatting(line));
+    }
+
+    String text = null;
+    Optional<Signature> signature = this.extractor.extract(plain);
+    if (signature.isPresent()
+        && this.detector.detect(signature.get().name()).verdict() == SignatureVerdict.ECHT) {
+      text = Texts.get("verified.signature", signature.get().name());
+    } else if (this.icedOutCheck && IcedOutDetector.isIcedOut(plain)) {
+      String enchantment = IcedOutDetector.enchantmentLine(plain);
+      text = enchantment != null
+          ? Texts.get("verified.icedOut", enchantment) : Texts.get("verified.icedOutNoName");
+    } else if (this.spawnEggCheck
+        && SpawnEggDetector.isMatchForMob(eggMob, AuctionTooltipParser.itemName(plain))) {
+      text = Texts.get("verified.spawnEgg", eggMob);
+    }
+
+    if (text == null) {
+      return Collections.emptyList();
+    }
+    return Arrays.asList("", GREEN + CHECK_SYMBOL + " " + text);
   }
 
   /**

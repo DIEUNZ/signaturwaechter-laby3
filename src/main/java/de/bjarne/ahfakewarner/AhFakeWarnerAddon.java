@@ -46,6 +46,7 @@ public class AhFakeWarnerAddon extends LabyModAddon {
   private static final String KEY_THRESHOLD = "threshold";
   private static final String KEY_ICED_OUT = "icedOutCheck";
   private static final String KEY_SPAWN_EGG = "spawnEggCheck";
+  private static final String KEY_VERIFIED_NOTE = "verifiedNote";
   private static final String KEY_SLOT_FRAME = "slotFrame";
   private static final String KEY_CHAT_WARNING = "chatWarning";
   private static final String KEY_WARNING_SOUND = "warningSound";
@@ -189,6 +190,7 @@ public class AhFakeWarnerAddon extends LabyModAddon {
         readInt(config, KEY_THRESHOLD, AddonSettings.DEFAULT_THRESHOLD));
     this.settings.icedOutCheck = readBoolean(config, KEY_ICED_OUT, true);
     this.settings.spawnEggCheck = readBoolean(config, KEY_SPAWN_EGG, true);
+    this.settings.verifiedNote = readBoolean(config, KEY_VERIFIED_NOTE, true);
     this.settings.slotFrame = readBoolean(config, KEY_SLOT_FRAME, true);
     this.settings.chatWarning = readBoolean(config, KEY_CHAT_WARNING, false);
     this.settings.warningSound = readBoolean(config, KEY_WARNING_SOUND, true);
@@ -292,6 +294,18 @@ public class AhFakeWarnerAddon extends LabyModAddon {
     spawnEgg.bindDescription("Warnt, wenn der Name eines Spawn-Eis ein anderes Mob nennt als das"
         + " Ei wirklich enthält.");
     list.add(spawnEgg);
+
+    BooleanElement verified = new BooleanElement("Hinweis bei echten Items",
+        new IconData(Material.EMERALD), new Consumer<Boolean>() {
+          @Override
+          public void accept(Boolean value) {
+            settings.verifiedNote = value;
+            save(KEY_VERIFIED_NOTE, value);
+          }
+        }, this.settings.verifiedNote);
+    verified.bindDescription("Zeigt im Tooltip eine grüne Zeile, warum das Addon ein Item für"
+        + " echt hält.");
+    list.add(verified);
 
     list.add(new BooleanElement("Roter Rahmen um Slots", new IconData(Material.ITEM_FRAME),
         new Consumer<Boolean>() {

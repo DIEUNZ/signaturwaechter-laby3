@@ -57,6 +57,14 @@ public final class Texts {
     put("warning.chatSpawnEgg", "%s: Das Ei enthält ein anderes Mob (%s)",
         "%s: This egg contains a different mob (%s)");
 
+    put("verified.signature", "Echt - signiert von %s", "Genuine - signed by %s");
+    put("verified.icedOut", "Echt - Iced Out mit Verzauberung (%s)",
+        "Genuine - Iced Out with enchantment (%s)");
+    put("verified.icedOutNoName", "Echt - Iced Out mit Verzauberung",
+        "Genuine - Iced Out with enchantment");
+    put("verified.spawnEgg", "Echt - Name passt zum Mob (%s)",
+        "Genuine - name matches the mob (%s)");
+
     put("hint.set", "Erinnerung gesetzt für %s - [%s] zum Entfernen",
         "Reminder set for %s - [%s] to remove");
     put("hint.endingSoon", "Endet gleich (ca. %s)", "Ending soon (approx. %s)");

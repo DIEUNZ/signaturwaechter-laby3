@@ -73,4 +73,55 @@ class TooltipWarnerTest {
         SignatureExtractor.DEFAULT_PATTERN, true, false);
     assertTrue(off.findings(Arrays.asList("Erschaffe skelett"), false, "ghast").isEmpty());
   }
+
+  private final TooltipWarner verifying = new TooltipWarner(
+      Collections.singletonList("AbgegrieftHD"), 2, SignatureExtractor.DEFAULT_PATTERN, true, true,
+      true);
+
+  @Test
+  void echteSignaturGruen() {
+    assertEquals(Arrays.asList("", "§a+ Echt - signiert von AbgegrieftHD"),
+        this.verifying.verifiedLines(Arrays.asList("§fPerk",
+            "§5§o§7Signiert von §aAbgegrieftHD §7am §e01.06.2026"), null));
+  }
+
+  @Test
+  void icedOutMitVerzauberungGruen() {
+    assertEquals(Arrays.asList("", "§a+ Echt - Iced Out mit Verzauberung (Luck of the Sea I)"),
+        this.verifying.verifiedLines(Arrays.asList("§b*Iced Out* Lohenei",
+            "§7Luck of the Sea I"), "blaze"));
+    // Verzauberung versteckt (HideFlags): ohne Namen
+    assertEquals(Arrays.asList("", "§a+ Echt - Iced Out mit Verzauberung"),
+        this.verifying.verifiedLines(Arrays.asList("*Iced Out* Schaf"), null));
+  }
+
+  @Test
+  void passendesSpawnEiGruenAuchMitF3H() {
+    assertEquals(Arrays.asList("", "§a+ Echt - Name passt zum Mob (ghast)"),
+        this.verifying.verifiedLines(Arrays.asList("§oErschaffe Ghast§r (#0383/56)"), "ghast"));
+  }
+
+  @Test
+  void keinGrundOderAbgeschaltet() {
+    // Fremder Signierer, normales Item, Ei mit zwei Mobs im Namen
+    assertTrue(this.verifying.verifiedLines(Arrays.asList("Perk",
+        "Signiert von Steve am 01.06.2026"), null).isEmpty());
+    assertTrue(this.verifying.verifiedLines(Arrays.asList("Stein"), null).isEmpty());
+    assertTrue(this.verifying.verifiedLines(Arrays.asList("Ghast oder Skelett"), "ghast")
+        .isEmpty());
+    // Standard der bisherigen Konstruktoren und Einstellung aus
+    assertTrue(this.warner.verifiedLines(Arrays.asList("Perk",
+        "Signiert von AbgegrieftHD am 01.06.2026"), null).isEmpty());
+  }
+
+  @Test
+  void echtZeileAufEnglisch() {
+    Texts.setLanguage(Texts.Language.ENGLISH);
+    try {
+      assertEquals(Arrays.asList("", "§a+ Genuine - name matches the mob (ghast)"),
+          this.verifying.verifiedLines(Arrays.asList("Erschaffe Ghast"), "ghast"));
+    } finally {
+      Texts.setLanguage(Texts.Language.GERMAN);
+    }
+  }
 }

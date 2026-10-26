@@ -74,6 +74,9 @@ public final class TooltipHook {
             enchantments != null && !enchantments.isEmpty(), eggMob(stack));
         added.addAll(TooltipWarner.tooltipLines(findings));
         notifyFirstHover(findings);
+        if (findings.isEmpty()) {
+          added.addAll(currentWarner.verifiedLines(lines, eggMob(stack)));
+        }
       }
       if (currentReminders != null) {
         List<String> plain = new ArrayList<String>(lines.size());
