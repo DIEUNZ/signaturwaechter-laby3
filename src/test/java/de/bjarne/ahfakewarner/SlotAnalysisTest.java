@@ -110,4 +110,12 @@ class SlotAnalysisTest {
     assertTrue(both.isWarning());
     assertTrue(both.isFake());
   }
+
+  @Test
+  void adminTextOhneSignaturRoterRahmen() {
+    SlotAnalysis analysis = SlotAnalysis.of(Arrays.asList("Galaxy-Farbe",
+        "Du erhältst die Galaxy Farbe! (Klicken)"), false, null, WARNER, null, NOW);
+    assertTrue(analysis.isWarning());
+    assertTrue(analysis.isFake());
+  }
 }

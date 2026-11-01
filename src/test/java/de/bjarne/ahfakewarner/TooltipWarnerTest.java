@@ -124,4 +124,55 @@ class TooltipWarnerTest {
       Texts.setLanguage(Texts.Language.GERMAN);
     }
   }
+
+  // Admin-Item im Auktionshaus, wie getTooltip es in 1.8.9 liefert (Lore mit §5§o)
+  private static List<String> adminItem(String signatureLine) {
+    return Arrays.asList("§fGalaxy-Farbe (#0351/4)",
+        "§5§o",
+        "§5§o§7Du erhältst die Galaxy Farbe! (Klicken)",
+        signatureLine,
+        "§5§o§d1iD_j0cFiO_jxGswCf",
+        "§5§o§8░░░░░░░░░░░░░░░░",
+        "§5§o§6$ §8| §7Aktuelles Gebot:",
+        "§5§o§61$");
+  }
+
+  @Test
+  void adminTextOhneSignaturIstRot() {
+    List<String> lines = adminItem("§5§o");
+    assertEquals(Arrays.asList("", "§c! FÄLSCHUNG - Admin-Text ohne echte Signatur"),
+        this.warner.warningsFor(lines, false));
+    assertEquals("Galaxy-Farbe: sieht aus wie ein Admin-Item, hat aber nicht die echte Signatur",
+        this.warner.findings(lines, false).get(0).chatText);
+  }
+
+  @Test
+  void adminTextMitEchterSignaturIstGruen() {
+    List<String> lines = adminItem("§5§o§7Signiert von §aAbgegrieftHD §7am §e01.06.2026");
+    assertTrue(this.verifying.findings(lines, false).isEmpty());
+    assertEquals(Arrays.asList("", "§a+ Echt - signiert von AbgegrieftHD"),
+        this.verifying.verifiedLines(lines, null));
+  }
+
+  @Test
+  void adminTextMitFremdemSigniererZweiWarnungen() {
+    // Gefälschte Signatur: Signaturwarnung und Admin-Text-Warnung (wie im LabyMod-4-Addon)
+    assertEquals(Arrays.asList("", "§c! Mögliche Fälschung - ähnlich zu AbgegrieftHD",
+        "", "§c! FÄLSCHUNG - Admin-Text ohne echte Signatur"),
+        this.warner.warningsFor(adminItem("§5§o§7Signiert von §aAbgegriefHD §7am §e24.10.2026"),
+            false));
+    // Ganz anderer Signierer: nur die Admin-Text-Warnung
+    assertEquals(Arrays.asList("", "§c! FÄLSCHUNG - Admin-Text ohne echte Signatur"),
+        this.warner.warningsFor(adminItem("§5§o§7Signiert von §aSteve §7am §e24.10.2026"),
+            false));
+  }
+
+  @Test
+  void normaleItemsOhneSignaturUndAbschaltbar() {
+    assertTrue(this.warner.warningsFor(Arrays.asList("§6SUPREME-Rang",
+        "§5§oDauer: 12 Monate", "§5§oNur für kurze Zeit im Shop!"), false).isEmpty());
+    TooltipWarner off = new TooltipWarner(Collections.singletonList("AbgegrieftHD"), 2,
+        SignatureExtractor.DEFAULT_PATTERN, true, true, true, false);
+    assertTrue(off.warningsFor(adminItem("§5§o"), false).isEmpty());
+  }
 }

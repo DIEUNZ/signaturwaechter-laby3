@@ -47,6 +47,7 @@ public class AhFakeWarnerAddon extends LabyModAddon {
   private static final String KEY_ICED_OUT = "icedOutCheck";
   private static final String KEY_SPAWN_EGG = "spawnEggCheck";
   private static final String KEY_VERIFIED_NOTE = "verifiedNote";
+  private static final String KEY_ADMIN_TEXT = "adminTextCheck";
   private static final String KEY_SLOT_FRAME = "slotFrame";
   private static final String KEY_CHAT_WARNING = "chatWarning";
   private static final String KEY_WARNING_SOUND = "warningSound";
@@ -191,6 +192,7 @@ public class AhFakeWarnerAddon extends LabyModAddon {
     this.settings.icedOutCheck = readBoolean(config, KEY_ICED_OUT, true);
     this.settings.spawnEggCheck = readBoolean(config, KEY_SPAWN_EGG, true);
     this.settings.verifiedNote = readBoolean(config, KEY_VERIFIED_NOTE, true);
+    this.settings.adminTextCheck = readBoolean(config, KEY_ADMIN_TEXT, true);
     this.settings.slotFrame = readBoolean(config, KEY_SLOT_FRAME, true);
     this.settings.chatWarning = readBoolean(config, KEY_CHAT_WARNING, false);
     this.settings.warningSound = readBoolean(config, KEY_WARNING_SOUND, true);
@@ -282,6 +284,18 @@ public class AhFakeWarnerAddon extends LabyModAddon {
     icedOut.bindDescription("Warnt bei \"Iced Out\"-Items ohne Verzauberung, denn echte tragen"
         + " immer eine.");
     list.add(icedOut);
+
+    BooleanElement adminText = new BooleanElement("Admin-Texte ohne Signatur prüfen",
+        new IconData(Material.GOLD_INGOT), new Consumer<Boolean>() {
+          @Override
+          public void accept(Boolean value) {
+            settings.adminTextCheck = value;
+            save(KEY_ADMIN_TEXT, value);
+          }
+        }, this.settings.adminTextCheck);
+    adminText.bindDescription("Warnt, wenn ein Item wie ein Admin-Item formuliert ist (z. B."
+        + " \"Vergibt ein Farbrecht!\"), aber nicht die echte Signatur trägt.");
+    list.add(adminText);
 
     BooleanElement spawnEgg = new BooleanElement("Falsch benannte Spawn-Eier prüfen",
         new IconData(Material.MONSTER_EGG), new Consumer<Boolean>() {

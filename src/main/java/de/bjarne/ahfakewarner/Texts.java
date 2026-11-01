@@ -52,6 +52,11 @@ public final class Texts {
     put("warning.chatIcedOut", "%s: Iced Out ohne Verzauberung, vermutlich gefälscht",
         "%s: Iced Out without enchantment, probably fake");
     put("warning.chat", "%s: signiert von %s", "%s: signed by %s");
+    put("warning.adminText", "FÄLSCHUNG - Admin-Text ohne echte Signatur",
+        "FAKE - admin text without genuine signature");
+    put("warning.chatAdminText",
+        "%s: sieht aus wie ein Admin-Item, hat aber nicht die echte Signatur",
+        "%s: looks like an admin item but lacks the genuine signature");
     put("warning.spawnEgg", "ACHTUNG - das Ei enthält ein anderes Mob (%s)",
         "WARNING - this egg contains a different mob (%s)");
     put("warning.chatSpawnEgg", "%s: Das Ei enthält ein anderes Mob (%s)",

@@ -21,6 +21,7 @@ public final class AddonSettings {
   public boolean icedOutCheck = true;
   public boolean spawnEggCheck = true;
   public boolean verifiedNote = true;
+  public boolean adminTextCheck = true;
   public boolean slotFrame = true;
   public boolean chatWarning = false;
   public boolean warningSound = true;
@@ -65,6 +66,6 @@ public final class AddonSettings {
     }
     return new TooltipWarner(this.whitelistNames(), clampThreshold(this.threshold),
         SignatureExtractor.DEFAULT_PATTERN, this.icedOutCheck, this.spawnEggCheck,
-        this.verifiedNote);
+        this.verifiedNote, this.adminTextCheck);
   }
 }

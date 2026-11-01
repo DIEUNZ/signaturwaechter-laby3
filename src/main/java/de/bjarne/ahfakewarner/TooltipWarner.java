@@ -1,7 +1,9 @@
 package de.bjarne.ahfakewarner;
 
+import de.bjarne.ahfakewarner.detect.AdminTextDetector;
 import de.bjarne.ahfakewarner.detect.DetectionResult;
 import de.bjarne.ahfakewarner.detect.IcedOutDetector;
+import de.bjarne.ahfakewarner.detect.ItemFingerprint;
 import de.bjarne.ahfakewarner.detect.SignatureDetector;
 import de.bjarne.ahfakewarner.detect.SignatureVerdict;
 import de.bjarne.ahfakewarner.detect.SpawnEggDetector;
@@ -33,6 +35,7 @@ public final class TooltipWarner {
   private final boolean icedOutCheck;
   private final boolean spawnEggCheck;
   private final boolean verifiedNote;
+  private final boolean adminTextCheck;
 
   public TooltipWarner(List<String> whitelist, int threshold, String signaturePattern,
       boolean icedOutCheck) {
@@ -47,11 +50,19 @@ public final class TooltipWarner {
   /** @param verifiedNote grüne Zeile bei Items, die als echt gelten */
   public TooltipWarner(List<String> whitelist, int threshold, String signaturePattern,
       boolean icedOutCheck, boolean spawnEggCheck, boolean verifiedNote) {
+    this(whitelist, threshold, signaturePattern, icedOutCheck, spawnEggCheck, verifiedNote, true);
+  }
+
+  /** @param adminTextCheck Admin-Texte ohne echte Signatur als Fälschung melden */
+  public TooltipWarner(List<String> whitelist, int threshold, String signaturePattern,
+      boolean icedOutCheck, boolean spawnEggCheck, boolean verifiedNote,
+      boolean adminTextCheck) {
     this.detector = new SignatureDetector(whitelist, threshold);
     this.extractor = new SignatureExtractor(signaturePattern);
     this.icedOutCheck = icedOutCheck;
     this.spawnEggCheck = spawnEggCheck;
     this.verifiedNote = verifiedNote;
+    this.adminTextCheck = adminTextCheck;
   }
 
   /**
@@ -133,8 +144,10 @@ public final class TooltipWarner {
 
     List<Finding> findings = new ArrayList<Finding>(2);
     Optional<Signature> signature = this.extractor.extract(plain);
+    boolean signedByAdmin = false;
     if (signature.isPresent()) {
       DetectionResult result = this.detector.detect(signature.get().name());
+      signedByAdmin = result.verdict() == SignatureVerdict.ECHT;
       if (result.verdict().isWarning()) {
         String text = Texts.get(result.verdict() == SignatureVerdict.FAKE
             ? "warning.fake" : "warning.suspect", result.matchedName());
@@ -147,6 +160,13 @@ public final class TooltipWarner {
     if (this.icedOutCheck && IcedOutDetector.isFake(plain, hasEnchantments)) {
       findings.add(new Finding(true, Texts.get("warning.icedOut"), "icedout|" + itemName,
           Texts.get("warning.chatIcedOut", itemName)));
+    }
+
+    // Admin-Formulierung (Farbe, Schrift, Perk, Kiste, Recht ...) ohne echte Signatur
+    if (this.adminTextCheck && AdminTextDetector.isFake(
+        ItemFingerprint.of(plain, "", null, "").description(), signedByAdmin)) {
+      findings.add(new Finding(true, Texts.get("warning.adminText"), "admintext|" + itemName,
+          Texts.get("warning.chatAdminText", itemName)));
     }
 
     // Orange statt rot: Name nennt ein anderes Mob als im Ei steckt
