@@ -41,6 +41,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Platzhalter kompilieren fehlgeschlagen' }
 $sources = Get-ChildItem -Recurse -Filter *.java src/main/java | ForEach-Object { $_.FullName }
 & javac --release 8 -encoding UTF-8 -nowarn -Xlint:-options -cp "$compileCp${sep}build/stubs" -d build/classes $sources
 if ($LASTEXITCODE -ne 0) { throw 'Kompilieren fehlgeschlagen' }
+# Vor den Tests, damit sie Ressourcen wie den Item-Katalog finden
+Copy-Item -Recurse src/main/resources/* build/classes/
 
 # Tests der Erkennungslogik (ohne Minecraft)
 if (-not $SkipTests) {
@@ -52,7 +54,6 @@ if (-not $SkipTests) {
     if ($LASTEXITCODE -ne 0) { throw 'Tests fehlgeschlagen' }
 }
 
-Copy-Item -Recurse src/main/resources/* build/classes/
 & jar --create --file $outJar -C build/classes .
 if ($LASTEXITCODE -ne 0) { throw 'Jar bauen fehlgeschlagen' }
 
