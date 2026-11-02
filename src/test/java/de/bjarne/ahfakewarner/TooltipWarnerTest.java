@@ -142,7 +142,7 @@ class TooltipWarnerTest {
     List<String> lines = adminItem("§5§o");
     assertEquals(Arrays.asList("", "§c! FÄLSCHUNG - Admin-Text ohne echte Signatur"),
         this.warner.warningsFor(lines, false));
-    assertEquals("Galaxy-Farbe: sieht aus wie ein Admin-Item, hat aber nicht die echte Signatur",
+    assertEquals("Galaxy-Farbe: Text oder Aufbau passen nicht zu einem echten Admin-Item",
         this.warner.findings(lines, false).get(0).chatText);
   }
 
@@ -174,5 +174,50 @@ class TooltipWarnerTest {
     TooltipWarner off = new TooltipWarner(Collections.singletonList("AbgegrieftHD"), 2,
         SignatureExtractor.DEFAULT_PATTERN, true, true, true, false);
     assertTrue(off.warningsFor(adminItem("§5§o"), false).isEmpty());
+  }
+
+  // Umbenanntes Clan-Item mit echter Signatur (Beispiel aus dem LabyMod-4-Addon), F3+H an
+  private static final List<String> RENAMED = Arrays.asList(
+      "§dCustom-Prefix (Prinzessin) (#0399)", "§7Protection I", "§5§o",
+      "§5§o§7Du erhältst +1 Clanmitglieder (Rechtsklick)",
+      "§5§o§7Signiert von §aAbgegrieftHD §7am §e13.09.2019", "§5§o§dMH0M3YIS70pzVsQ1",
+      "§5§o§7Vergibt ein weiteres Clan-Mitglied! (Rechtsklick)", "§5§o§8░░░",
+      "§8minecraft:nether_star", "§8NBT: 3 tag(s)");
+
+  @Test
+  void umbenanntesAdminItemNenntEchtenNamen() {
+    assertEquals(Arrays.asList("", "§c! FÄLSCHUNG - das echte Item heißt \"+# Clanmitglied\""),
+        this.verifying.warningsFor(RENAMED, true));
+    // Keine grüne Zeile, obwohl die Signatur echt ist
+    assertTrue(!this.verifying.findings(RENAMED, true).isEmpty());
+  }
+
+  @Test
+  void echterNameMitAndererZahlPasst() {
+    List<String> real = new java.util.ArrayList<String>(RENAMED);
+    real.set(0, "§d+5 Clanmitglied (#0399)");
+    assertTrue(this.verifying.warningsFor(real, true).isEmpty());
+  }
+
+  @Test
+  void katalogAuchAusserhalbDesAuktionshausesMitF3H() {
+    // Ohne Trennstrich und Auktionsangaben folgen direkt die F3+H-Zeilen
+    assertEquals(Arrays.asList("", "§c! FÄLSCHUNG - das echte Item heißt \"Enderchest Upgrade\""),
+        this.warner.warningsFor(Arrays.asList("+1 Seite in /showcase Item (#0130)", "",
+            "Vergrößert deine Enderchest um eine weitere Zeile!", "minecraft:ender_chest",
+            "NBT: 2 tag(s)"), false));
+  }
+
+  @Test
+  void codeUeberDerSignaturIstFaelschung() {
+    assertEquals(Arrays.asList("", "§c! FÄLSCHUNG - Code steht über der Signatur"),
+        this.warner.warningsFor(Arrays.asList("Perk", "Ein Text", "MH0M3YIS70pzVsQ1",
+            "Signiert von AbgegrieftHD am 13.09.2019"), false));
+  }
+
+  @Test
+  void grieferGamesGiltBeiAdminTextAlsEcht() {
+    assertTrue(this.warner.warningsFor(adminItem(
+        "§5§o§7Signiert von §aGrieferGames §7am §e01.06.2026"), false).isEmpty());
   }
 }

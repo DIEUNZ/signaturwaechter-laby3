@@ -3,6 +3,7 @@ package de.bjarne.ahfakewarner;
 import de.bjarne.ahfakewarner.detect.AdminTextDetector;
 import de.bjarne.ahfakewarner.detect.DetectionResult;
 import de.bjarne.ahfakewarner.detect.IcedOutDetector;
+import de.bjarne.ahfakewarner.detect.ItemCatalog;
 import de.bjarne.ahfakewarner.detect.ItemFingerprint;
 import de.bjarne.ahfakewarner.detect.SignatureDetector;
 import de.bjarne.ahfakewarner.detect.SignatureVerdict;
@@ -15,6 +16,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * Entscheidet anhand der Tooltip-Zeilen, welche Warnzeilen angehängt werden.
@@ -27,6 +29,9 @@ public final class TooltipWarner {
   private static final String RED = "§c";
   private static final String ORANGE = "§6";
   private static final String GREEN = "§a";
+  // F3+H: "minecraft:paper", "NBT: 2 tag(s)", "Durability: 12 / 59"
+  private static final Pattern ADVANCED_LINE = Pattern.compile(
+      "^(?:minecraft:[a-z0-9_]+|NBT: \\d+ tag\\(s\\)|Durability: \\d+ / \\d+)$");
   // Die Schrift von 1.8.9 kann ✔ nicht sicher darstellen
   private static final String CHECK_SYMBOL = "+";
 
@@ -147,7 +152,9 @@ public final class TooltipWarner {
     boolean signedByAdmin = false;
     if (signature.isPresent()) {
       DetectionResult result = this.detector.detect(signature.get().name());
-      signedByAdmin = result.verdict() == SignatureVerdict.ECHT;
+      // GrieferGames signiert einige echte Items selbst (z. B. Galaxy Farbe)
+      signedByAdmin = result.verdict() == SignatureVerdict.ECHT
+          || "GrieferGames".equals(signature.get().name());
       if (result.verdict().isWarning()) {
         String text = Texts.get(result.verdict() == SignatureVerdict.FAKE
             ? "warning.fake" : "warning.suspect", result.matchedName());
@@ -162,10 +169,11 @@ public final class TooltipWarner {
           Texts.get("warning.chatIcedOut", itemName)));
     }
 
-    // Admin-Formulierung (Farbe, Schrift, Perk, Kiste, Recht ...) ohne echte Signatur
-    if (this.adminTextCheck && AdminTextDetector.isFake(
-        ItemFingerprint.of(plain, "", null, "").description(), signedByAdmin)) {
-      findings.add(new Finding(true, Texts.get("warning.adminText"), "admintext|" + itemName,
+    // Aufbau wie ein Admin-Item, passt aber nicht (wie forgery() im LabyMod-4-Addon)
+    String forgery = this.adminTextCheck
+        ? forgery(plain, itemName, signature.isPresent(), signedByAdmin) : null;
+    if (forgery != null) {
+      findings.add(new Finding(true, forgery, "admintext|" + itemName,
           Texts.get("warning.chatAdminText", itemName)));
     }
 
@@ -175,6 +183,41 @@ public final class TooltipWarner {
           "spawnegg|" + itemName, Texts.get("warning.chatSpawnEgg", itemName, eggMob)));
     }
     return findings;
+  }
+
+  /**
+   * Fälschung am Aufbau: Code über der Signatur, Name passt nicht zum Katalog echter Items,
+   * Admin-Text ohne echte Signatur.
+   *
+   * @return Warntext oder {@code null}, wenn nichts auffällt
+   */
+  private static String forgery(List<String> plain, String itemName, boolean signed,
+      boolean signedByAdmin) {
+    if (signed && ItemFingerprint.codeAboveSignature(plain)) {
+      return Texts.get("warning.codeAbove");
+    }
+
+    List<String> description = ItemFingerprint.of(withoutAdvancedLines(plain), "", null, "")
+        .description();
+    String expected = ItemCatalog.expectedName(ItemFingerprint.catalogKey(description));
+    // itemName ohne die F3+H-Nummer, sonst passt kein Name zum Katalog
+    if (expected != null && !expected.equals(ItemFingerprint.nameKey(itemName))) {
+      return Texts.get("warning.titleMismatch", expected);
+    }
+
+    return AdminTextDetector.isFake(description, signedByAdmin)
+        ? Texts.get("warning.adminText") : null;
+  }
+
+  // Zusatzzeilen der erweiterten Tooltips (F3+H) gehören nicht zur festen Beschreibung
+  private static List<String> withoutAdvancedLines(List<String> plain) {
+    List<String> kept = new ArrayList<String>(plain.size());
+    for (String line : plain) {
+      if (!ADVANCED_LINE.matcher(line).matches()) {
+        kept.add(line);
+      }
+    }
+    return kept;
   }
 
   /** Eine Auffälligkeit eines Items. */

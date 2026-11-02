@@ -54,9 +54,13 @@ public final class Texts {
     put("warning.chat", "%s: signiert von %s", "%s: signed by %s");
     put("warning.adminText", "FÄLSCHUNG - Admin-Text ohne echte Signatur",
         "FAKE - admin text without genuine signature");
+    put("warning.codeAbove", "FÄLSCHUNG - Code steht über der Signatur",
+        "FAKE - code is above the signature");
+    put("warning.titleMismatch", "FÄLSCHUNG - das echte Item heißt \"%s\"",
+        "FAKE - the real item is called \"%s\"");
     put("warning.chatAdminText",
-        "%s: sieht aus wie ein Admin-Item, hat aber nicht die echte Signatur",
-        "%s: looks like an admin item but lacks the genuine signature");
+        "%s: Text oder Aufbau passen nicht zu einem echten Admin-Item",
+        "%s: text or layout do not match a genuine admin item");
     put("warning.spawnEgg", "ACHTUNG - das Ei enthält ein anderes Mob (%s)",
         "WARNING - this egg contains a different mob (%s)");
     put("warning.chatSpawnEgg", "%s: Das Ei enthält ein anderes Mob (%s)",
