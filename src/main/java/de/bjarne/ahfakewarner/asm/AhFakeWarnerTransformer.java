@@ -2,6 +2,7 @@ package de.bjarne.ahfakewarner.asm;
 
 import de.bjarne.ahfakewarner.hook.KeyHook;
 import de.bjarne.ahfakewarner.hook.SlotHook;
+import de.bjarne.ahfakewarner.hook.SoundHook;
 import de.bjarne.ahfakewarner.hook.TooltipHook;
 import net.minecraft.launchwrapper.IClassTransformer;
 import org.objectweb.asm.ClassReader;
@@ -69,6 +70,18 @@ public class AhFakeWarnerTransformer implements IClassTransformer {
   private static final String SLOT_X = "f";
   private static final String SLOT_Y = "g";
 
+  // Ton mit Lautstärke: PositionedSoundRecord, ISound, ISound.AttenuationType (NONE = a),
+  // ResourceLocation, SoundHandler.playSound (func_147682_a), Minecraft.getSoundHandler
+  // (func_147118_V)
+  private static final String SOUND_RECORD = "bpf";
+  private static final String SOUND = "bpj";
+  private static final String ATTENUATION = "bpj$a";
+  private static final String ATTENUATION_NONE = "a";
+  private static final String RESOURCE_LOCATION = "jy";
+  private static final String SOUND_HANDLER = "bpz";
+  private static final String PLAY_SOUND = "a";
+  private static final String GET_SOUND_HANDLER = "W";
+
   private static final String TOOLTIP_HOOK = "de/bjarne/ahfakewarner/hook/TooltipHook";
   private static final String SLOT_HOOK = "de/bjarne/ahfakewarner/hook/SlotHook";
   private static final String KEY_HOOK = "de/bjarne/ahfakewarner/hook/KeyHook";
@@ -85,7 +98,64 @@ public class AhFakeWarnerTransformer implements IClassTransformer {
     if (GUI_CONTAINER.equals(name)) {
       return patch(name, bytes, false);
     }
+    if (SOUND_RECORD.equals(name)) {
+      return patchSoundRecord(name, transformedName, bytes);
+    }
     return bytes;
+  }
+
+  // PositionedSoundRecord bekommt:
+  // public static void ahfw$play(String name, float volume) {
+  //   Minecraft.getMinecraft().getSoundHandler().playSound(new PositionedSoundRecord(
+  //       new ResourceLocation(name), volume, 1F, false, 0, AttenuationType.NONE, 0F, 0F, 0F));
+  // }
+  // Wie PositionedSoundRecord.create(), nur mit Lautstärke; der Konstruktor ist privat, daher
+  // muss die Methode in dieser Klasse selbst stehen.
+  private static byte[] patchSoundRecord(String name, String transformedName, byte[] bytes) {
+    try {
+      ClassNode node = new ClassNode();
+      new ClassReader(bytes).accept(node, 0);
+
+      MethodNode method = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "ahfw$play",
+          "(Ljava/lang/String;F)V", null, null);
+      InsnList code = method.instructions;
+      code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MINECRAFT, GET_MINECRAFT,
+          "()L" + MINECRAFT + ";", false));
+      code.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MINECRAFT, GET_SOUND_HANDLER,
+          "()L" + SOUND_HANDLER + ";", false));
+      code.add(new TypeInsnNode(Opcodes.NEW, SOUND_RECORD));
+      code.add(new InsnNode(Opcodes.DUP));
+      code.add(new TypeInsnNode(Opcodes.NEW, RESOURCE_LOCATION));
+      code.add(new InsnNode(Opcodes.DUP));
+      code.add(new VarInsnNode(Opcodes.ALOAD, 0));
+      code.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, RESOURCE_LOCATION, "<init>",
+          "(Ljava/lang/String;)V", false));
+      code.add(new VarInsnNode(Opcodes.FLOAD, 1));
+      code.add(new InsnNode(Opcodes.FCONST_1));
+      code.add(new InsnNode(Opcodes.ICONST_0));
+      code.add(new InsnNode(Opcodes.ICONST_0));
+      code.add(new FieldInsnNode(Opcodes.GETSTATIC, ATTENUATION, ATTENUATION_NONE,
+          "L" + ATTENUATION + ";"));
+      code.add(new InsnNode(Opcodes.FCONST_0));
+      code.add(new InsnNode(Opcodes.FCONST_0));
+      code.add(new InsnNode(Opcodes.FCONST_0));
+      code.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, SOUND_RECORD, "<init>",
+          "(L" + RESOURCE_LOCATION + ";FFZIL" + ATTENUATION + ";FFF)V", false));
+      code.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SOUND_HANDLER, PLAY_SOUND,
+          "(L" + SOUND + ";)V", false));
+      code.add(new InsnNode(Opcodes.RETURN));
+      node.methods.add(method);
+
+      ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+      node.accept(writer);
+      SoundHook.markInstalled(transformedName);
+      System.out.println("[AH-Fake-Warner] Eingriff in " + name + " eingebaut");
+      return writer.toByteArray();
+    } catch (Throwable throwable) {
+      System.err.println("[AH-Fake-Warner] Eingriff in " + name + " fehlgeschlagen, Original bleibt");
+      throwable.printStackTrace();
+      return bytes;
+    }
   }
 
   private static byte[] patch(String name, byte[] bytes, boolean itemStack) {
