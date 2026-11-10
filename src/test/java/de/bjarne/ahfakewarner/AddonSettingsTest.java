@@ -57,4 +57,31 @@ class AddonSettingsTest {
     assertFalse(settings.createWarner().isWarning(
         Arrays.asList("Perk", "Signiert von AbgegriefHD am 01.06.2026"), false));
   }
+
+  @Test
+  void erinnerungstonUndLautstaerke() {
+    AddonSettings settings = new AddonSettings();
+    assertEquals(AddonSettings.ReminderSound.PLING, settings.reminderSound);
+    assertEquals(100, settings.reminderVolume);
+    assertEquals("note.pling", AddonSettings.ReminderSound.PLING.sound);
+    assertEquals("random.orb", AddonSettings.ReminderSound.XP.sound);
+    assertEquals("random.levelup", AddonSettings.ReminderSound.LEVELUP.sound);
+    assertEquals("mob.villager.yes", AddonSettings.ReminderSound.VILLAGER.sound);
+    assertNull(AddonSettings.ReminderSound.OFF.sound);
+    assertEquals(0, AddonSettings.clampVolume(-5));
+    assertEquals(100, AddonSettings.clampVolume(150));
+  }
+
+  @Test
+  void tonnamenInBeidenSprachen() {
+    assertEquals("Erfahrungskugel", AddonSettings.ReminderSound.XP.toString());
+    assertEquals("Kein Ton", AddonSettings.ReminderSound.OFF.toString());
+    Texts.setLanguage(Texts.Language.ENGLISH);
+    try {
+      assertEquals("Experience orb", AddonSettings.ReminderSound.XP.toString());
+      assertEquals("No sound", AddonSettings.ReminderSound.OFF.toString());
+    } finally {
+      Texts.setLanguage(Texts.Language.GERMAN);
+    }
+  }
 }
