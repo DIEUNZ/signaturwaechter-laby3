@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import de.bjarne.ahfakewarner.hook.ChatOutput;
 import de.bjarne.ahfakewarner.hook.KeyHook;
 import de.bjarne.ahfakewarner.hook.SlotHook;
+import de.bjarne.ahfakewarner.hook.SoundHook;
 import de.bjarne.ahfakewarner.hook.TooltipHook;
 import de.bjarne.ahfakewarner.reminder.ReminderService;
 import java.lang.reflect.Method;
@@ -55,11 +56,12 @@ public class AhFakeWarnerAddon extends LabyModAddon {
   private static final String KEY_REMINDER_KEY = "reminderKey";
   private static final String KEY_REMINDER_LEAD = "reminderLeadMinutes";
   private static final String KEY_REMINDER_HINT = "reminderHint";
+  private static final String KEY_REMINDER_SOUND = "reminderSound";
+  private static final String KEY_REMINDER_VOLUME = "reminderVolume";
   private static final String KEY_HIGHLIGHT_REMINDER = "highlightReminder";
   private static final String KEY_HIGHLIGHT_BID = "highlightBid";
 
   // Sound-Namen von 1.8.9 (ab 1.9 heißen sie anders)
-  private static final String REMINDER_SOUND = "note.pling";
   // Dorfbewohner-"Nein": klingt nach Ablehnung und ist im Spiel gut wiederzuerkennen
   private static final String WARNING_SOUND = "mob.villager.no";
   private static final long DUE_CHECK_MILLIS = 1000;
@@ -153,7 +155,18 @@ public class AhFakeWarnerAddon extends LabyModAddon {
     for (String text : this.reminders.pollDue(now)) {
       getApi().displayMessageInChat(PREFIX + YELLOW + text);
       LabyMod.getInstance().notifyMessageRaw(Texts.get("reminder.title"), text);
-      this.playSound(REMINDER_SOUND);
+      this.playReminderSound();
+    }
+  }
+
+  private void playReminderSound() {
+    String sound = this.settings.reminderSound.sound;
+    if (sound == null) {
+      return;
+    }
+    // Fallback ohne Lautstärke (fest 0,25), falls der Eingriff in PositionedSoundRecord fehlt
+    if (!SoundHook.play(sound, this.settings.reminderVolume / 100F)) {
+      this.playSound(sound);
     }
   }
 
@@ -202,6 +215,9 @@ public class AhFakeWarnerAddon extends LabyModAddon {
     this.settings.reminderLeadMinutes = AddonSettings.clampLeadMinutes(
         readInt(config, KEY_REMINDER_LEAD, 2));
     this.settings.reminderHint = readBoolean(config, KEY_REMINDER_HINT, true);
+    this.settings.reminderSound = readReminderSound(config);
+    this.settings.reminderVolume = AddonSettings.clampVolume(
+        readInt(config, KEY_REMINDER_VOLUME, 100));
     this.settings.highlightReminder = readBoolean(config, KEY_HIGHLIGHT_REMINDER, true);
     this.settings.highlightBid = readBoolean(config, KEY_HIGHLIGHT_BID, true);
     this.applySettings();
@@ -433,6 +449,43 @@ public class AhFakeWarnerAddon extends LabyModAddon {
         }, this.settings.reminderHint);
     hint.bindDescription("Zeigt bei Auktionen an, mit welcher Taste du eine Erinnerung setzt.");
     list.add(hint);
+
+    DropDownMenu<AddonSettings.ReminderSound> soundMenu =
+        new DropDownMenu<AddonSettings.ReminderSound>("", 0, 0, 0, 0)
+            .fill(AddonSettings.ReminderSound.values());
+    soundMenu.setSelected(this.settings.reminderSound);
+    DropDownElement<AddonSettings.ReminderSound> sound =
+        new DropDownElement<AddonSettings.ReminderSound>("Ton der Erinnerung", soundMenu,
+            new IconData(Material.NOTE_BLOCK),
+            new DropDownElement.DrowpDownLoadValue<AddonSettings.ReminderSound>() {
+              @Override
+              public AddonSettings.ReminderSound load(String value) {
+                return AddonSettings.ReminderSound.valueOf(value);
+              }
+            });
+    sound.setChangeListener(new Consumer<AddonSettings.ReminderSound>() {
+      @Override
+      public void accept(AddonSettings.ReminderSound value) {
+        settings.reminderSound = value;
+        save(KEY_REMINDER_SOUND, value.name());
+      }
+    });
+    sound.bindDescription("Ton, der bei einer fälligen Auktions-Erinnerung abgespielt wird.");
+    list.add(sound);
+
+    SliderElement volume = new SliderElement("Lautstärke der Erinnerung",
+        new IconData(Material.JUKEBOX), this.settings.reminderVolume);
+    volume.setRange(0, 100);
+    volume.setSteps(1);
+    volume.addCallback(new Consumer<Integer>() {
+      @Override
+      public void accept(Integer value) {
+        settings.reminderVolume = AddonSettings.clampVolume(value);
+        save(KEY_REMINDER_VOLUME, settings.reminderVolume);
+      }
+    });
+    volume.bindDescription("0 bis 100 Prozent");
+    list.add(volume);
   }
 
   // Wert in die Addon-Konfiguration schreiben, speichern und sofort übernehmen
@@ -473,6 +526,15 @@ public class AhFakeWarnerAddon extends LabyModAddon {
 
   private static String yesNo(boolean value) {
     return Texts.get(value ? "yes" : "no");
+  }
+
+  private static AddonSettings.ReminderSound readReminderSound(JsonObject config) {
+    String name = readString(config, KEY_REMINDER_SOUND, AddonSettings.ReminderSound.PLING.name());
+    try {
+      return AddonSettings.ReminderSound.valueOf(name);
+    } catch (IllegalArgumentException unknown) {
+      return AddonSettings.ReminderSound.PLING;
+    }
   }
 
   private static Texts.Language readLanguage(JsonObject config) {

@@ -83,6 +83,11 @@ public final class Texts {
         "[%s] Remind %s min before end (ends approx. %s)");
 
     put("reminder.title", "Auktions-Erinnerung", "Auction reminder");
+    put("sound.pling", "Pling", "Pling");
+    put("sound.xp", "Erfahrungskugel", "Experience orb");
+    put("sound.levelup", "Level-Up", "Level up");
+    put("sound.villager", "Dorfbewohner", "Villager");
+    put("sound.off", "Kein Ton", "No sound");
     put("reminder.noTime", "Keine Restzeit im Tooltip von \"%s\" gefunden.",
         "No remaining time found in the tooltip of \"%s\".");
     put("reminder.removed", "Erinnerung für \"%s\" entfernt.", "Reminder for \"%s\" removed.");

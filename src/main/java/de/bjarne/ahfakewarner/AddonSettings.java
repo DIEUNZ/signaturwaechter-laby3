@@ -35,6 +35,35 @@ public final class AddonSettings {
   public int reminderKey = DEFAULT_REMINDER_KEY;
   public int reminderLeadMinutes = 2;
   public boolean reminderHint = true;
+  public ReminderSound reminderSound = ReminderSound.PLING;
+  /** Lautstärke der Erinnerung in Prozent (0 bis 100). */
+  public int reminderVolume = 100;
+
+  /** Ton der Auktions-Erinnerung (Namen der Töne in Minecraft 1.8.9). */
+  public enum ReminderSound {
+    PLING("note.pling"),
+    XP("random.orb"),
+    LEVELUP("random.levelup"),
+    VILLAGER("mob.villager.yes"),
+    OFF(null);
+
+    /** Name des Tons oder {@code null} für "Kein Ton". */
+    public final String sound;
+
+    ReminderSound(String sound) {
+      this.sound = sound;
+    }
+
+    /** Anzeige im Auswahlmenü, in der Sprache der Meldungen. */
+    @Override
+    public String toString() {
+      return Texts.get("sound." + this.name().toLowerCase(java.util.Locale.ROOT));
+    }
+  }
+
+  public static int clampVolume(int value) {
+    return Math.max(0, Math.min(100, value));
+  }
 
   // Slot-Farben im Auktionshaus
   public boolean highlightReminder = true;
