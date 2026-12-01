@@ -83,7 +83,7 @@ public final class SlotHook {
       SlotAnalysis analysis = analyze((ItemSource) stack);
       if (analysis.isFake()) {
         // Rot hat Vorrang vor Orange
-        drawFrame(x, y, FAKE_FRAME, 1);
+        drawFrame(x, y, FAKE_FRAME, 2);
       } else if (analysis.isWarning()) {
         drawFrame(x, y, EGG_FRAME, 2);
       }
