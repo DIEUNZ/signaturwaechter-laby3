@@ -17,6 +17,8 @@ public final class AddonSettings {
   public boolean enabled = true;
   public Texts.Language language = Texts.Language.GERMAN;
   public String whitelist = DEFAULT_WHITELIST;
+  /** Muster der Signatur-Zeile; ungültige Muster fallen auf den Standard zurück. */
+  public String signaturePattern = SignatureExtractor.DEFAULT_PATTERN;
   public int threshold = DEFAULT_THRESHOLD;
   public boolean icedOutCheck = true;
   public boolean spawnEggCheck = true;
@@ -94,7 +96,7 @@ public final class AddonSettings {
       return null;
     }
     return new TooltipWarner(this.whitelistNames(), clampThreshold(this.threshold),
-        SignatureExtractor.DEFAULT_PATTERN, this.icedOutCheck, this.spawnEggCheck,
+        this.signaturePattern, this.icedOutCheck, this.spawnEggCheck,
         this.verifiedNote, this.adminTextCheck);
   }
 }

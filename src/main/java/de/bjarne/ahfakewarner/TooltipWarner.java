@@ -1,5 +1,6 @@
 package de.bjarne.ahfakewarner;
 
+import de.bjarne.ahfakewarner.collect.CollectionStore;
 import de.bjarne.ahfakewarner.detect.AdminTextDetector;
 import de.bjarne.ahfakewarner.detect.DetectionResult;
 import de.bjarne.ahfakewarner.detect.IcedOutDetector;
@@ -181,6 +182,15 @@ public final class TooltipWarner {
     if (this.spawnEggCheck && SpawnEggDetector.isMismatchForMob(eggMob, itemName)) {
       findings.add(new Finding(false, Texts.get("warning.spawnEgg", eggMob),
           "spawnegg|" + itemName, Texts.get("warning.chatSpawnEgg", itemName, eggMob)));
+    }
+    if (CollectionStore.enabled() && AuctionTooltipParser.isAuction(plain)) {
+      List<String> fixed = withoutAdvancedLines(plain);
+      if (!fixed.isEmpty()) {
+        fixed.set(0, itemName);
+      }
+      String signer = signature.isPresent() ? signature.get().name() : null;
+      CollectionStore.record(ItemFingerprint.of(fixed, "", signer,
+          !findings.isEmpty() ? "WARNUNG" : signer == null ? "KEINE_SIGNATUR" : "OK"));
     }
     return findings;
   }

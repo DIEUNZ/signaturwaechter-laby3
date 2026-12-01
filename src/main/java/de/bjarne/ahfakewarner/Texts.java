@@ -54,6 +54,13 @@ public final class Texts {
     put("warning.chat", "%s: signiert von %s", "%s: signed by %s");
     put("warning.adminText", "FÄLSCHUNG - Admin-Text ohne echte Signatur",
         "FAKE - admin text without genuine signature");
+    put("collect.on", "Sammelmodus an: gesehene Auktions-Items landen in %s",
+        "Collect mode on: seen auction items are written to %s");
+    put("collect.off", "Sammelmodus aus", "Collect mode off");
+    put("warning.enchantInName", "FÄLSCHUNG - Verzauberung steht im Itemnamen",
+        "FAKE - enchantment is part of the item name");
+    put("warning.signatureInName", "FÄLSCHUNG - Signatur steht im Itemnamen",
+        "FAKE - signature is part of the item name");
     put("warning.codeAbove", "FÄLSCHUNG - Code steht über der Signatur",
         "FAKE - code is above the signature");
     put("warning.titleMismatch", "FÄLSCHUNG - das echte Item heißt \"%s\"",

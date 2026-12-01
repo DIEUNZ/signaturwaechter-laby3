@@ -12,6 +12,8 @@ import java.lang.reflect.Method;
 import java.util.List;
 import net.labymod.api.LabyModAddon;
 import net.labymod.api.events.MessageSendEvent;
+import de.bjarne.ahfakewarner.collect.CollectionStore;
+import de.bjarne.ahfakewarner.extract.SignatureExtractor;
 import net.labymod.api.events.RenderIngameOverlayEvent;
 import net.labymod.gui.elements.DropDownMenu;
 import net.labymod.main.lang.LanguageManager;
@@ -44,6 +46,7 @@ public class AhFakeWarnerAddon extends LabyModAddon {
   private static final String KEY_ENABLED = "enabled";
   private static final String KEY_LANGUAGE = "language";
   private static final String KEY_WHITELIST = "whitelist";
+  private static final String KEY_PATTERN = "signaturePattern";
   private static final String KEY_THRESHOLD = "threshold";
   private static final String KEY_ICED_OUT = "icedOutCheck";
   private static final String KEY_SPAWN_EGG = "spawnEggCheck";
@@ -117,6 +120,12 @@ public class AhFakeWarnerAddon extends LabyModAddon {
     getApi().getEventManager().register(new MessageSendEvent() {
       @Override
       public boolean onSend(String message) {
+        if (message.trim().equalsIgnoreCase("/aht sammeln")) {
+          boolean on = CollectionStore.toggle();
+          getApi().displayMessageInChat(PREFIX + Texts.get(on ? "collect.on" : "collect.off",
+              CollectionStore.file()));
+          return true;
+        }
         List<String> answer = reminders.onCommand(message, settings.enabled);
         if (answer == null) {
           return false;
@@ -200,6 +209,8 @@ public class AhFakeWarnerAddon extends LabyModAddon {
     this.settings.enabled = readBoolean(config, KEY_ENABLED, true);
     this.settings.language = readLanguage(config);
     this.settings.whitelist = readString(config, KEY_WHITELIST, AddonSettings.DEFAULT_WHITELIST);
+    this.settings.signaturePattern = readString(config, KEY_PATTERN,
+        SignatureExtractor.DEFAULT_PATTERN);
     this.settings.threshold = AddonSettings.clampThreshold(
         readInt(config, KEY_THRESHOLD, AddonSettings.DEFAULT_THRESHOLD));
     this.settings.icedOutCheck = readBoolean(config, KEY_ICED_OUT, true);
@@ -273,6 +284,20 @@ public class AhFakeWarnerAddon extends LabyModAddon {
         + AddonSettings.DEFAULT_WHITELIST + " (offizielle Admin-Items). Solange die Liste leer"
         + " ist, wird keine Signatur geprüft.");
     list.add(whitelist);
+
+    StringElement pattern = new StringElement("Muster der Signatur-Zeile",
+        new IconData(Material.PAPER), this.settings.signaturePattern, new Consumer<String>() {
+          @Override
+          public void accept(String value) {
+            settings.signaturePattern = value;
+            save(KEY_PATTERN, value);
+          }
+        });
+    pattern.maxLength(256);
+    pattern.bindDescription("Regulärer Ausdruck für die Signatur-Zeile. Der erste Treffer in"
+        + " Klammern ist der Name des Signierers. Nur ändern, wenn das Auktionshaus sein Format"
+        + " ändert. Ungültige Eingaben nutzen den Standard.");
+    list.add(pattern);
 
     SliderElement threshold = new SliderElement("Ähnlichkeits-Schwelle",
         new IconData(Material.REDSTONE_COMPARATOR), this.settings.threshold);
