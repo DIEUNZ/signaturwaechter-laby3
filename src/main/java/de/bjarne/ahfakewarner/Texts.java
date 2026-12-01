@@ -57,6 +57,8 @@ public final class Texts {
     put("collect.on", "Sammelmodus an: gesehene Auktions-Items landen in %s",
         "Collect mode on: seen auction items are written to %s");
     put("collect.off", "Sammelmodus aus", "Collect mode off");
+    put("warning.catalogName", "FÄLSCHUNG - Name eines Admin-Items ohne echte Signatur",
+        "FAKE - name of an admin item without genuine signature");
     put("warning.enchantInName", "FÄLSCHUNG - Verzauberung steht im Itemnamen",
         "FAKE - enchantment is part of the item name");
     put("warning.signatureInName", "FÄLSCHUNG - Signatur steht im Itemnamen",

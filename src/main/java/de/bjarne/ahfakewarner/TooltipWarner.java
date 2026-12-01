@@ -222,8 +222,12 @@ public final class TooltipWarner {
       return Texts.get("warning.titleMismatch", expected);
     }
 
-    return AdminTextDetector.isFake(description, signedByAdmin)
-        ? Texts.get("warning.adminText") : null;
+    if (AdminTextDetector.isFake(description, signedByAdmin)) {
+      return Texts.get("warning.adminText");
+    }
+    // Name wie ein echtes Admin-Item, aber ohne Admin-Signatur (z. B. Fälschung ohne Beschreibung)
+    boolean knownName = ItemCatalog.isKnownName(ItemFingerprint.nameKey(itemName));
+    return knownName && !signedByAdmin ? Texts.get("warning.catalogName") : null;
   }
 
   // Zusatzzeilen der erweiterten Tooltips (F3+H) gehören nicht zur festen Beschreibung

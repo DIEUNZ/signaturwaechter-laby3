@@ -26,7 +26,9 @@ class TooltipWarnerTest {
   void gefaelschteSignaturWirdRotMarkiert() {
     List<String> lines = Arrays.asList("§fFrost-Schrift",
         "§5§oSigniert von AbgegriefHD am 24.10.2026");
-    assertEquals(Arrays.asList("", "§c! Mögliche Fälschung - ähnlich zu AbgegrieftHD"),
+    // Frost-Schrift ist ein echter Admin-Name: ohne echte Signatur kommt die Namens-Warnung dazu
+    assertEquals(Arrays.asList("", "§c! Mögliche Fälschung - ähnlich zu AbgegrieftHD",
+        "", "§c! FÄLSCHUNG - Name eines Admin-Items ohne echte Signatur"),
         this.warner.warningsFor(lines, false));
   }
 
