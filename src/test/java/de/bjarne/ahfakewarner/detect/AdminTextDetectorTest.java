@@ -35,6 +35,8 @@ class AdminTextDetectorTest {
         Arrays.asList("Aktiviert +1 weiteres Clan-Home per Rechtsklick!")));
     assertTrue(AdminTextDetector.looksLikeAdminItem(
         Arrays.asList("Vergibt ein Farbrecht! (Rechtsklick)")));
+    assertTrue(AdminTextDetector.looksLikeAdminItem(
+        Arrays.asList("Du erhältst direkt den Supreme-Rang (Klicken)")));
   }
 
   @Test

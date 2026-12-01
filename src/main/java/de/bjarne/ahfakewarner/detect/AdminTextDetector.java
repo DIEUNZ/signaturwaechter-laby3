@@ -16,6 +16,7 @@ public final class AdminTextDetector {
 
   private static final List<Pattern> ADMIN_LINES = Collections.unmodifiableList(Arrays.asList(
       Pattern.compile("^Du erhältst (?:die|den|das|jeweils) .+!(?: \\(.*\\))?$"),
+      Pattern.compile("^Du erhältst direkt (?:die|den|das) .+"),
       Pattern.compile("^Du erhältst \\+\\d+ .+"),
       Pattern.compile("^Aktiviert .+ per Rechtsklick!?$"),
       Pattern.compile("^Vergibt .+! \\(Rechtsklick\\)$"),
