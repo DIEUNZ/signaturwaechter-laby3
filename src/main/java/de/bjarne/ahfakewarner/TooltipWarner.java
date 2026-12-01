@@ -193,6 +193,12 @@ public final class TooltipWarner {
    */
   private static String forgery(List<String> plain, String itemName, boolean signed,
       boolean signedByAdmin) {
+    if (ItemFingerprint.enchantmentInName(plain)) {
+      return Texts.get("warning.enchantInName");
+    }
+    if (ItemFingerprint.signatureInName(plain)) {
+      return Texts.get("warning.signatureInName");
+    }
     if (signed && ItemFingerprint.codeAboveSignature(plain)) {
       return Texts.get("warning.codeAbove");
     }
@@ -201,7 +207,8 @@ public final class TooltipWarner {
         .description();
     String expected = ItemCatalog.expectedName(ItemFingerprint.catalogKey(description));
     // itemName ohne die F3+H-Nummer, sonst passt kein Name zum Katalog
-    if (expected != null && !expected.equals(ItemFingerprint.nameKey(itemName))) {
+    if (expected != null
+        && !ItemFingerprint.nameKey(expected).equals(ItemFingerprint.nameKey(itemName))) {
       return Texts.get("warning.titleMismatch", expected);
     }
 

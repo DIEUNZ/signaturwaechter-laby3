@@ -168,6 +168,18 @@ class TooltipWarnerTest {
   }
 
   @Test
+  void signaturOderVerzauberungImNamenIstRot() {
+    assertEquals(Arrays.asList("", "§c! FÄLSCHUNG - Signatur steht im Itemnamen"),
+        this.warner.warningsFor(Arrays.asList(
+            "§6Supreme-Rang (Item) §7Signiert von §aAbgegrieftHD §7am §e23.05.2024 (#0339)",
+            "§5§oText"), false));
+    // Verzauberung wird zuerst geprüft (Reihenfolge wie im LabyMod-4-Addon)
+    assertEquals(Arrays.asList("", "§c! FÄLSCHUNG - Verzauberung steht im Itemnamen"),
+        this.warner.warningsFor(Arrays.asList(
+            "§bSchwert §7Schärfe enchantment.level.50 Signiert von Steve", "§5§oText"), false));
+  }
+
+  @Test
   void normaleItemsOhneSignaturUndAbschaltbar() {
     assertTrue(this.warner.warningsFor(Arrays.asList("§6SUPREME-Rang",
         "§5§oDauer: 12 Monate", "§5§oNur für kurze Zeit im Shop!"), false).isEmpty());

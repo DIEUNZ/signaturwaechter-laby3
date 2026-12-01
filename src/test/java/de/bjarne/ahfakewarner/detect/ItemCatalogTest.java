@@ -42,6 +42,29 @@ class ItemCatalogTest {
   }
 
   @Test
+  void singularAndPluralNamesAreTheSameItem() {
+    assertEquals(ItemFingerprint.nameKey("1 Vote-Kiste"), ItemFingerprint.nameKey("# Vote-Kisten"));
+    assertEquals(ItemFingerprint.nameKey("7 Sommer-Kisten"),
+        ItemFingerprint.nameKey("# Sommer-Kisten"));
+  }
+
+  @Test
+  void enchantmentInsideItemNameIsDetected() {
+    assertTrue(ItemFingerprint.enchantmentInName(
+        Arrays.asList("Schärfe enchantment.level.50", "░")));
+    assertFalse(ItemFingerprint.enchantmentInName(
+        Arrays.asList("Schwert", "Schärfe enchantment.level.5")));
+  }
+
+  @Test
+  void signatureInsideItemNameIsDetected() {
+    assertTrue(ItemFingerprint.signatureInName(Arrays.asList(
+        "Supreme-Rang (Item) Signiert von AbgegrieftHD am 23.05.2024", "░░░")));
+    assertFalse(ItemFingerprint.signatureInName(Arrays.asList("Supreme-Rang (Item)", "Text",
+        "Signiert von AbgegrieftHD am 23.05.2024")));
+  }
+
+  @Test
   void codeAboveSignatureIsDetected() {
     assertTrue(ItemFingerprint.codeAboveSignature(Arrays.asList("Item", "Text",
         "MH0M3YIS70pzVsQ1", "Signiert von AbgegrieftHD am 13.09.2019")));

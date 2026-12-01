@@ -74,9 +74,22 @@ public final class ItemFingerprint {
     return String.join(" / ", kept);
   }
 
-  /** Itemname mit Zahlen als "#" (aus "2 Sommer-Kisten" wird "# Sommer-Kisten"). */
+  /**
+   * Itemname zum Vergleichen: Zahlen als "#", ohne Mehrzahl-n ("2 Sommer-Kisten" und
+   * "1 Sommer-Kiste" ergeben denselben Schlüssel).
+   */
   public static String nameKey(String name) {
-    return name.replaceAll("\\d+", "#");
+    return name.replaceAll("\\d+", "#").replaceAll("en$", "e");
+  }
+
+  /** Im Itemnamen steht eine Signatur, echte Items haben sie in einer eigenen Zeile. */
+  public static boolean signatureInName(List<String> lines) {
+    return !lines.isEmpty() && lines.get(0).toLowerCase(Locale.ROOT).contains("signiert von");
+  }
+
+  /** Im Itemnamen steht eine vorgetäuschte Verzauberung wie "Schärfe enchantment.level.50". */
+  public static boolean enchantmentInName(List<String> lines) {
+    return !lines.isEmpty() && lines.get(0).toLowerCase(Locale.ROOT).contains("enchantment.level");
   }
 
   /**
